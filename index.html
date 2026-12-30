@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DocCraft Offline — Offline PDF Studio, Scanner &amp; CAD Viewer</title>
+  <meta name="description" content="DocCraft Offline is a 100% offline Android PDF editor, document & ID card scanner, OCR engine, CAD blueprint diff viewer, and AES-encrypted private vault. No cloud uploads, no ads, no subscriptions." />
+  <meta name="theme-color" content="#0A4D43" />
+  <style>
+    :root {
+      --bg: #F5F6F2;
+      --surface: #FFFFFF;
+      --surface-alt: #ECEFE8;
+      --ink: #0F1A18;
+      --ink-muted: #455652;
+      --accent: #0A4D43;
+      --accent-hover: #073B33;
+      --accent-soft: #DCEEE8;
+      --accent-ink: #0A4D43;
+      --border: #D9E0DA;
+      --crimson: #DC2626;
+      --cobalt: #2563EB;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow: 0 12px 32px rgba(10, 77, 67, 0.06);
+      --max-w: 1120px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #0C1513;
+        --surface: #13201D;
+        --surface-alt: #182824;
+        --ink: #ECF2EF;
+        --ink-muted: #9CB2AA;
+        --accent: #6CD3B9;
+        --accent-hover: #8AE0CA;
+        --accent-soft: #16362E;
+        --accent-ink: #0C1513;
+        --border: #233833;
+        --shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #0C1513;
+      --surface: #13201D;
+      --surface-alt: #182824;
+      --ink: #ECF2EF;
+      --ink-muted: #9CB2AA;
+      --accent: #6CD3B9;
+      --accent-hover: #8AE0CA;
+      --accent-soft: #16362E;
+      --accent-ink: #0C1513;
+      --border: #233833;
+      --shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+
+    .container {
+      width: 100%;
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 70px;
+      gap: 16px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 700;
+      font-size: 1.08rem;
+      letter-spacing: -0.02em;
+    }
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      font-size: 0.94rem;
+      font-weight: 500;
+      color: var(--ink-muted);
+    }
+    .nav-links a:hover { color: var(--ink); }
+    .theme-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .theme-btn:hover { border-color: var(--accent); }
+
+    @media (max-width: 720px) {
+      .nav-links a.hide-sm { display: none; }
+      .nav-links { gap: 14px; }
+    }
+
+    /* Hero */
+    .hero {
+      padding: 76px 0 56px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 44px;
+      align-items: center;
+    }
+    @media (max-width: 900px) {
+      .hero { padding: 48px 0 40px; }
+      .hero-grid { grid-template-columns: 1fr; gap: 32px; }
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 0.82rem;
+      letter-spacing: 0.02em;
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 20px;
+    }
+    .pill-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+    h1 {
+      font-size: clamp(2.15rem, 4.2vw, 3.35rem);
+      line-height: 1.12;
+      letter-spacing: -0.03em;
+      margin-bottom: 18px;
+    }
+    .hero-sub {
+      font-size: 1.08rem;
+      color: var(--ink-muted);
+      max-width: 560px;
+      margin-bottom: 28px;
+    }
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 22px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 0.96rem;
+      transition: transform 0.14s ease, background 0.14s ease, border-color 0.14s ease;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover { border-color: var(--accent); }
+
+    .hero-metrics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 24px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+    }
+    .metric strong {
+      display: block;
+      font-size: 1.25rem;
+      letter-spacing: -0.02em;
+    }
+    .metric span {
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+    }
+
+    /* Engineering Mock Card */
+    .showcase-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+    .showcase-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .showcase-head span {
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+    }
+    .badge-offline {
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .blueprint-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .blueprint-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 12px;
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+    }
+    .quick-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .quick-chip {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    /* Sections */
+    section { padding: 64px 0; }
+    .section-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+    h2 {
+      font-size: clamp(1.6rem, 3vw, 2.25rem);
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+      margin-bottom: 12px;
+    }
+    .section-desc {
+      color: var(--ink-muted);
+      max-width: 640px;
+      margin-bottom: 36px;
+    }
+
+    /* Feature Grid */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+    @media (max-width: 960px) { .features-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 640px) { .features-grid { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .card-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      margin-bottom: 4px;
+    }
+    .card h3 {
+      font-size: 1.08rem;
+      letter-spacing: -0.015em;
+    }
+    .card p {
+      font-size: 0.93rem;
+      color: var(--ink-muted);
+    }
+
+    /* Pricing / Model */
+    .tier-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+    @media (max-width: 720px) { .tier-grid { grid-template-columns: 1fr; } }
+    .tier-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+    }
+    .tier-card.featured {
+      border-color: var(--accent);
+      box-shadow: var(--shadow);
+    }
+    .tier-tag {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      margin-bottom: 14px;
+    }
+    .tier-card h3 { font-size: 1.35rem; margin-bottom: 6px; }
+    .tier-card .tier-sub { color: var(--ink-muted); font-size: 0.94rem; margin-bottom: 18px; }
+    .check-list { list-style: none; display: grid; gap: 10px; }
+    .check-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 0.94rem;
+    }
+    .check-list li::before {
+      content: "✓";
+      color: var(--accent);
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    /* Privacy Banner */
+    .privacy-banner {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 36px;
+      display: grid;
+      grid-template-columns: 1.3fr 0.7fr;
+      gap: 28px;
+      align-items: center;
+    }
+    @media (max-width: 780px) {
+      .privacy-banner { grid-template-columns: 1fr; padding: 26px; }
+    }
+    .perm-list {
+      display: grid;
+      gap: 12px;
+    }
+    .perm-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      font-size: 0.88rem;
+    }
+    .perm-item strong { display: block; margin-bottom: 2px; }
+    .perm-item span { color: var(--ink-muted); }
+
+    /* Support */
+    .support-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 32px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .support-meta { color: var(--ink-muted); font-size: 0.95rem; margin-top: 6px; }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 32px 0 44px;
+      color: var(--ink-muted);
+      font-size: 0.88rem;
+    }
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+    .footer-links { display: flex; gap: 20px; }
+    .footer-links a:hover { color: var(--ink); text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav-inner">
+      <a href="#top" class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <line x1="8" y1="13" x2="16" y2="13"/>
+            <line x1="8" y1="17" x2="13" y2="17"/>
+          </svg>
+        </span>
+        <span>DocCraft Offline</span>
+      </a>
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="#features" class="hide-sm">Features</a>
+        <a href="#pricing" class="hide-sm">Free &amp; Pro</a>
+        <a href="#privacy" class="hide-sm">Privacy</a>
+        <a href="privacy-policy.html">Privacy Policy</a>
+        <button type="button" class="theme-btn" id="themeToggle" aria-label="Toggle light or dark theme">Theme</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="pill">
+            <span class="pill-dot"></span>
+            100% On-Device Android Utility · Zero Cloud Uploads
+          </div>
+          <h1>Offline PDF Studio, Scanner &amp; CAD Blueprint Viewer.</h1>
+          <p class="hero-sub">
+            Edit PDFs, scan multi-page documents and ID cards, extract BOQ tables to CSV, compare architectural &amp; engineering revisions in Red/Blue diff, and lock private files inside an AES-encrypted local vault—without internet, ads, or subscriptions.
+          </p>
+          <div class="cta-row">
+            <a href="#features" class="btn btn-primary">Explore Features</a>
+            <a href="privacy-policy.html" class="btn btn-secondary">Read Privacy Policy</a>
+          </div>
+          <div class="hero-metrics">
+            <div class="metric">
+              <strong>100%</strong>
+              <span>Offline Processing</span>
+            </div>
+            <div class="metric">
+              <strong>0 Ads</strong>
+              <span>No Trackers or SDKs</span>
+            </div>
+            <div class="metric">
+              <strong>One-Time</strong>
+              <span>Optional Pro Lifetime</span>
+            </div>
+          </div>
+        </div>
+
+        <aside class="showcase-card" aria-label="DocCraft Offline blueprint preview">
+          <div class="showcase-head">
+            <span>Heavy Drawings · Red/Blue Diff</span>
+            <span class="badge-offline">Offline Engine</span>
+          </div>
+          <div class="blueprint-box">
+            <svg class="blueprint-svg" viewBox="0 0 360 180" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Vector blueprint revision comparison diagram">
+              <rect x="8" y="8" width="344" height="164" rx="8" stroke="currentColor" stroke-opacity="0.16" stroke-dasharray="4 4"/>
+              <!-- Unchanged structural frame -->
+              <rect x="34" y="28" width="292" height="124" stroke="currentColor" stroke-opacity="0.6" stroke-width="2"/>
+              <line x1="150" y1="28" x2="150" y2="152" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.6"/>
+              <!-- Removed Rev A wall (Crimson) -->
+              <line x1="150" y1="88" x2="326" y2="88" stroke="#DC2626" stroke-width="2.6" stroke-dasharray="6 4"/>
+              <circle cx="240" cy="88" r="14" stroke="#DC2626" stroke-width="2"/>
+              <!-- Added Rev B wall & column (Cobalt) -->
+              <line x1="150" y1="112" x2="326" y2="112" stroke="#2563EB" stroke-width="2.8"/>
+              <rect x="232" y="102" width="18" height="18" stroke="#2563EB" stroke-width="2.2" fill="#2563EB" fill-opacity="0.15"/>
+              <line x1="72" y1="28" x2="72" y2="108" stroke="#2563EB" stroke-width="2.2"/>
+            </svg>
+            <div class="legend-row">
+              <span class="legend-item"><span class="swatch" style="background:#DC2626"></span>Rev A Removed</span>
+              <span class="legend-item"><span class="swatch" style="background:#2563EB"></span>Rev B Added</span>
+              <span class="legend-item"><span class="swatch" style="background:currentColor;opacity:0.6"></span>Unchanged</span>
+            </div>
+          </div>
+          <div class="quick-list">
+            <div class="quick-chip">PDF Reader &amp; Audiobook</div>
+            <div class="quick-chip">ID Card 2-on-1 A4 Sheet</div>
+            <div class="quick-chip">PDF Table to CSV</div>
+            <div class="quick-chip">AES Biometric Vault</div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section id="features">
+      <div class="container">
+        <div class="section-label">Capabilities</div>
+        <h2>Built for engineers, field professionals &amp; everyday document work</h2>
+        <p class="section-desc">
+          Every workflow runs directly on your Android device so confidential drawings, contracts, invoices, and ID cards never touch an external server.
+        </p>
+
+        <div class="features-grid">
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            </div>
+            <h3>PDF Reader &amp; Offline Audiobook</h3>
+            <p>Smooth reading with bookmarks, text search, Day/Sepia/Night themes, and paragraph-synced offline read-aloud playback with speed control and a sleep timer.</p>
+          </article>
+
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+            </div>
+            <h3>Complete PDF Studio</h3>
+            <p>Merge, split, reorder, rotate, compress, watermark, sign, highlight, annotate, flatten, and permanently redact sensitive areas directly on your phone.</p>
+          </article>
+
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="13" y2="13"/></svg>
+            </div>
+            <h3>Smart Document &amp; ID Card Scanner</h3>
+            <p>Capture crisp multi-page scans with monochrome/document enhancement and a guided Front &amp; Back ID Card mode that formats both sides onto one printable A4 sheet.</p>
+          </article>
+
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+            </div>
+            <h3>Heavy Drawings &amp; Blueprint Diff</h3>
+            <p>Pan and zoom large architectural/MEP PDFs and DXF CAD drawings with layer toggles, scale calibration, and pixel-accurate Red/Blue revision comparison with alignment nudge.</p>
+          </article>
+
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+            </div>
+            <h3>Offline OCR &amp; PDF Table to CSV</h3>
+            <p>Run on-device text recognition on scanned pages and extract multi-column PDF tables, BOQs, and invoices directly into clean RFC-4180 CSV files.</p>
+          </article>
+
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </div>
+            <h3>Private Vault &amp; Direct Printing</h3>
+            <p>Lock confidential documents locally with AES encryption and optional biometric authentication, plus saddle-stitch booklet imposition and direct Android system printing.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Free & Pro -->
+    <section id="pricing">
+      <div class="container">
+        <div class="section-label">Simple Licensing</div>
+        <h2>Generous Free Core. One-Time Pro Lifetime.</h2>
+        <p class="section-desc">
+          No recurring monthly subscriptions, no forced account sign-ups, and zero advertising.
+        </p>
+
+        <div class="tier-grid">
+          <div class="tier-card">
+            <span class="tier-tag">Free Core</span>
+            <h3>Everyday Offline Essentials</h3>
+            <p class="tier-sub">Ready immediately on install—no login required.</p>
+            <ul class="check-list">
+              <li>PDF Reader, bookmarks, search &amp; comfort reading themes</li>
+              <li>Offline Read-Aloud Audiobook mode with sleep timer</li>
+              <li>Document &amp; ID Card 2-on-1 A4 scanner</li>
+              <li>Core PDF merge, split, rotate, reorder &amp; direct printing</li>
+              <li>Offline OCR text extraction &amp; PDF Table to CSV</li>
+            </ul>
+          </div>
+
+          <div class="tier-card featured">
+            <span class="tier-tag">Pro Lifetime</span>
+            <h3>Full Engineering &amp; Privacy Suite</h3>
+            <p class="tier-sub">Single one-time purchase via Google Play Billing.</p>
+            <ul class="check-list">
+              <li>Everything in Free Core, unlocked forever</li>
+              <li>Advanced PDF studio: compress, watermark, sign &amp; redaction</li>
+              <li>Heavy Drawings CAD/DXF workflows &amp; Red/Blue blueprint diff</li>
+              <li>Booklet imposition &amp; batch submission workflows</li>
+              <li>Unlimited Private Encrypted Vault with biometric lock</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Privacy Summary -->
+    <section id="privacy">
+      <div class="container">
+        <div class="privacy-banner">
+          <div>
+            <div class="section-label">Privacy by Architecture</div>
+            <h2>Your files never leave your device.</h2>
+            <p class="section-desc" style="margin-bottom: 20px;">
+              DocCraft Offline has no backend servers, no analytics SDKs, and no advertising trackers. Every PDF edit, OCR pass, CAD overlay, and encrypted file stays strictly on your phone.
+            </p>
+            <a href="privacy-policy.html" class="btn btn-primary">Open Full Privacy Policy</a>
+          </div>
+
+          <div class="perm-list">
+            <div class="perm-item">
+              <strong>Camera Permission</strong>
+              <span>Used only when you tap Scan to capture paper documents or ID cards locally.</span>
+            </div>
+            <div class="perm-item">
+              <strong>Biometric Permission</strong>
+              <span>Optional local fingerprint/face lock for your Private Vault handled by Android.</span>
+            </div>
+            <div class="perm-item">
+              <strong>Google Play Billing</strong>
+              <span>Optional one-time Pro Lifetime purchase processed securely by Google Play.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Support -->
+    <section id="support">
+      <div class="container">
+        <div class="support-box">
+          <div>
+            <div class="section-label">Developer &amp; Support</div>
+            <h2>Need help or have a feature suggestion?</h2>
+            <p class="support-meta">
+              Built by <strong>Engr. Yasir Ali</strong> · Dubai, United Arab Emirates
+            </p>
+          </div>
+          <a href="mailto:yasirali3349@gmail.com?subject=DocCraft%20Offline%20Support" class="btn btn-primary">
+            Email yasirali3349@gmail.com
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div>&copy; 2026 Engr. Yasir Ali · DocCraft Offline for Android</div>
+      <div class="footer-links">
+        <a href="#features">Features</a>
+        <a href="privacy-policy.html">Privacy Policy</a>
+        <a href="mailto:yasirali3349@gmail.com">Support</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var btn = document.getElementById("themeToggle");
+      var root = document.documentElement;
+      var saved = null;
+      try { saved = localStorage.getItem("doccraft-web-theme"); } catch (e) {}
+      if (saved === "light" || saved === "dark") {
+        root.setAttribute("data-theme", saved);
+      }
+      function updateLabel() {
+        var current = root.getAttribute("data-theme");
+        var isDark = current === "dark" || (!current && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        btn.textContent = isDark ? "Light" : "Dark";
+      }
+      updateLabel();
+      btn.addEventListener("click", function () {
+        var current = root.getAttribute("data-theme");
+        var isDark = current === "dark" || (!current && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        var next = isDark ? "light" : "dark";
+        root.setAttribute("data-theme", next);
+        try { localStorage.setItem("doccraft-web-theme", next); } catch (e) {}
+        updateLabel();
+      });
+    })();
+  </script>
+</body>
+</html>
